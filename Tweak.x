@@ -422,7 +422,7 @@ static void LGFixBrightenDarkBarSubviews(UIView *view, UITraitCollection *traits
         if (label.attributedText.length > 0) {
             NSRange full = NSMakeRange(0, label.attributedText.length);
             __block BOOL needsUpdate = NO;
-            NSMutableAttributedString *mut = nil;
+            __block NSMutableAttributedString *mut = nil;
             [label.attributedText enumerateAttribute:NSForegroundColorAttributeName
                                              inRange:full
                                              options:0
@@ -459,7 +459,7 @@ static void LGFixBrightenDarkBarSubviews(UIView *view, UITraitCollection *traits
         if (attr.length > 0) {
             NSRange full = NSMakeRange(0, attr.length);
             __block BOOL needsUpdate = NO;
-            NSMutableAttributedString *mut = nil;
+            __block NSMutableAttributedString *mut = nil;
             [attr enumerateAttribute:NSForegroundColorAttributeName
                              inRange:full
                              options:0
