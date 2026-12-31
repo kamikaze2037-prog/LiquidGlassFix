@@ -1,0 +1,66 @@
+name: Build RootHide DEB
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          brew install ldid dpkg
+
+      - name: Setup RootHide Theos
+        run: |
+          git clone --recursive --depth 1 https://github.com/roothide/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+          SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
+          echo "Using Xcode iOS SDK: $SDK_PATH"
+          ls -la "$HOME/theos/sdks" || true
+          mkdir -p "$HOME/theos/sdks"
+          ln -s "$SDK_PATH" "$HOME/theos/sdks/"
+
+      - name: Build LiquidGlassFix (RootHide arm64 + arm64e)
+        run: |
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide
+
+      - name: Verify generated DEB package
+        run: |
+          ls -la packages/
+          DEB=$(ls packages/*.deb | head -n 1)
+          echo "DEB_PATH=$DEB" >> "$GITHUB_ENV"
+          echo "=== Control ==="
+          dpkg-deb -I "$DEB"
+          echo "=== Contents ==="
+          dpkg-deb -c "$DEB"
+          mkdir -p /tmp/verify_deb
+          dpkg-deb -x "$DEB" /tmp/verify_deb
+          echo "=== Mach-O architectures & linked libraries ==="
+          DYLIB=$(find /tmp/verify_deb -name "LiquidGlassFix.dylib" | head -n 1)
+          file "$DYLIB"
+          otool -L "$DYLIB"
+
+      - name: Upload DEB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiquidGlassFix-roothide-deb
+          path: packages/*.deb
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: packages/*.deb
+          generate_release_notes: true

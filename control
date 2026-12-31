@@ -1,0 +1,9 @@
+Package: com.kamikaze.liquidglassfix
+Name: LiquidGlassFix
+Version: 1.0.0
+Architecture: iphoneos-arm64e
+Description: Companion fix tweak for LiquidGlass 0.3.x — hides misplaced scroll-edge white blur inside modal sheets (keeping it behind at the status bar) and fixes invisible black title/icons/status bar on dark-backed Facebook headers while keeping all LiquidGlass effects intact.
+Maintainer: kamikaze2037
+Author: kamikaze2037
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 15.0)
